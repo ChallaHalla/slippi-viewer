@@ -111,6 +111,11 @@ const workerPlugin = {
 }
 
 const buildOptions = {
+  define: {
+    __HITBOX_DATA__: args.includes("--hitboxes")
+      ? fs.readFileSync("hitboxes/data.json", "utf8")
+      : "null",
+  },
   entryPoints: ["src/index.tsx"],
   outdir: "dist/",
   bundle: true,
@@ -123,4 +128,9 @@ const buildOptions = {
   plugins: [solidPlugin(), buildCssPlugin, skipUbjsonUtilResolutionPlugin, workerPlugin],
 }
 
-build(buildOptions);
+await build(buildOptions);
+
+if (args.includes("--hitboxes")) {
+  fs.cpSync("public/zips", "dist/zips", { recursive: true });
+  fs.copyFileSync("hitboxes/LICENSE.txt", "dist/libmelee-LICENSE.txt");
+}

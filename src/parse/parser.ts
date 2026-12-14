@@ -30,8 +30,8 @@ const firstVersion = "0.1.0.0";
 export function parseGameSettings({ metadata, raw }: any): GameSettings {
   const rawData = new DataView(
     raw.buffer,
-    raw.byteOffset
-    // baseJson.raw.byteLength
+    raw.byteOffset,
+    raw.byteLength
   );
   const commandPayloadSizes = parseEventPayloadsEvent(rawData, 0x00);
   const gameSettings = parseGameStartEvent(
@@ -45,8 +45,8 @@ export function parseGameSettings({ metadata, raw }: any): GameSettings {
 export function parseReplay({ metadata, raw }: any): ReplayData {
   const rawData = new DataView(
     raw.buffer,
-    raw.byteOffset
-    // baseJson.raw.byteLength
+    raw.byteOffset,
+    raw.byteLength
   );
   // The first two events are always Event Payloads and Game Start.
   const commandPayloadSizes = parseEventPayloadsEvent(rawData, 0x00);
@@ -87,7 +87,11 @@ export function parseReplay({ metadata, raw }: any): ReplayData {
         handleFodPlatformsEvent(rawData, offset, replayVersion, frames);
         break;
     }
-    offset = offset + commandPayloadSizes[command] + 0x01;
+    const payloadSize = command === 0x10 ? 0x204 : commandPayloadSizes[command];
+    if (payloadSize === undefined || offset + payloadSize + 1 > rawData.byteLength) {
+      throw new Error("The replay has an invalid or incomplete event.");
+    }
+    offset += payloadSize + 1;
   }
   if (gameEnding === undefined) {
     console.warn("Game end event not found");
@@ -445,7 +449,7 @@ function parseGameStartEvent(
       playerIndex: playerIndex,
       port: playerIndex + 1,
       internalCharacterIds: Object.keys(
-        metadata?.players[playerIndex]?.characters ?? {}
+        metadata?.players?.[playerIndex]?.characters ?? {}
       ).map((key) => Number(key)),
       externalCharacterId: readUint(
         rawData,

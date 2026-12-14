@@ -104,7 +104,12 @@ export function toggleFullscreen(): void {
 }
 
 export function togglePause(): void {
-  running() ? stop() : start();
+  if (running()) {
+    stop();
+  } else {
+    if (replayState.frame === (replayState.replayData?.frames.length ?? 1) - 1) jump(0);
+    start();
+  }
 }
 
 export function pause(): void {
@@ -129,10 +134,12 @@ export function adjust(delta: number): void {
 
 const [running, start, stop] = createRAF(
   targetFPS(
-    () =>
-      setReplayState("frame", (f) =>
-        wrapFrame(replayState, f + replayState.framesPerTick)
-      ),
+    () => {
+      const lastFrame = (replayState.replayData?.frames.length ?? 1) - 1;
+      const nextFrame = Math.min(lastFrame, replayState.frame + replayState.framesPerTick);
+      setReplayState("frame", nextFrame);
+      if (nextFrame === lastFrame) stop();
+    },
     () => replayState.fps
   )
 );
@@ -142,6 +149,21 @@ export async function setReplay(replayFile: File): Promise<void> {
   const replayData = parseReplay(
     decode(await replayFile.arrayBuffer(), { useTypedArrays: true })
   );
+  if (!replayData.frames.length) throw new Error("The replay contains no playable frames.");
+  const characterIds = new Set<number>();
+  for (const player of replayData.settings.playerSettings) {
+    if (player) characterIds.add(player.externalCharacterId);
+  }
+  // Zelda and Sheik can transform during the match.
+  const zelda = characterNameByExternalId.indexOf("Zelda");
+  const sheik = characterNameByExternalId.indexOf("Sheik");
+  if (characterIds.has(zelda) || characterIds.has(sheik)) {
+    characterIds.add(zelda);
+    characterIds.add(sheik);
+  }
+  await Promise.all(Array.from(characterIds, fetchAnimations));
+
+  stop();
   setReplayState({
     replayData,
     frame: 0,
@@ -418,8 +440,5 @@ export function getPlayerColor(
 
 function wrapFrame(replayState: ReplayStore, frame: number): number {
   if (!replayState.replayData) return frame;
-  return (
-    (frame + replayState.replayData.frames.length) %
-    replayState.replayData.frames.length
-  );
+  return Math.max(0, Math.min(frame, replayState.replayData.frames.length - 1));
 }

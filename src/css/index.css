@@ -1,3 +1,16 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+:host { display: block; width: 100%; }
+svg.rounded-t { display: block; width: 100%; max-height: 62vh; border: 0; background: #eef3ee; }
+.replay-controls { color: #edf4ee; padding: 0.85rem 0.75rem 0.8rem; }
+.replay-timeline { display: grid; grid-template-columns: 3ch minmax(0, 1fr) 3ch; align-items: center;
+  gap: 0.8rem; font: 0.78rem ui-monospace, monospace; color: #b5c2bb; }
+.replay-timeline input { width: 100%; min-height: 44px; accent-color: #9ce48d; }
+.replay-transport { display: grid; grid-template-columns: repeat(2, 1fr) minmax(4.25rem, 1.4fr) repeat(2, 1fr);
+  gap: 0.35rem; margin-top: 0.25rem; }
+.replay-transport button { color: inherit; background: #27362f; border-radius: 0.55rem; min-height: 44px;
+  font-size: 0.85rem; font-weight: 650; }
+.replay-transport button:active { background: #354b3c; }
+.replay-transport .replay-toggle { background: #9ce48d; color: #19261c; }

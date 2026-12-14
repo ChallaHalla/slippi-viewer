@@ -1,184 +1,42 @@
-import { onCleanup, onMount, Show } from "solid-js";
-import { MinusIcon, PlusIcon } from "~/components/common/icons";
-import {
-  replayStore,
-  adjust,
-  jump,
-  jumpPercent,
-  pause,
-  speedFast,
-  speedNormal,
-  speedSlow,
-  toggleDebug,
-  toggleFullscreen,
-  togglePause,
-  zoomIn,
-  zoomOut,
-} from "~/state/replayStore";
+import { replayStore, adjust, jump, pause, togglePause } from "~/state/replayStore";
+
+function displayTime(frame: number): string {
+  const seconds = Math.floor(Math.max(0, frame - 123) / 60);
+  return Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
+}
 
 export function Controls() {
-  onMount(() => {
-    window.addEventListener("keydown", onKeyDown);
-    window.addEventListener("keyup", onKeyUp);
-  });
-  onCleanup(() => {
-    window.removeEventListener("keydown", onKeyDown);
-    window.removeEventListener("keyup", onKeyUp);
-  });
-
-  function onKeyDown({ key }: KeyboardEvent): void {
-    switch (key) {
-      case "k":
-      case "K":
-      case " ":
-        togglePause();
-        break;
-      case "ArrowRight":
-      case "l":
-      case "L":
-        adjust(120);
-        break;
-      case "ArrowLeft":
-      case "j":
-      case "J":
-        adjust(-120);
-        break;
-      case ".":
-      case ">":
-        pause();
-        adjust(1);
-        break;
-      case ",":
-      case "<":
-        pause();
-        adjust(-1);
-        break;
-      case "0":
-      case "1":
-      case "2":
-      case "3":
-      case "4":
-      case "5":
-      case "6":
-      case "7":
-      case "8":
-      case "9":
-        jumpPercent(Number(key) * 0.1); // convert 3 => 30%
-        break;
-      case "ArrowUp":
-        speedSlow();
-        break;
-      case "ArrowDown":
-        speedFast();
-        break;
-      case "-":
-      case "_":
-        zoomOut();
-        break;
-      case "=":
-      case "+":
-        zoomIn();
-        break;
-      case "d":
-      case "D":
-        toggleDebug();
-        break;
-      case "f":
-      case "F":
-        toggleFullscreen();
-        break;
-    }
+  const lastFrame = () => (replayStore.replayData?.frames.length ?? 1) - 1;
+  function step(frames: number) {
+    pause();
+    adjust(frames);
   }
-
-  function onKeyUp({ key }: KeyboardEvent): void {
-    switch (key) {
-      case "ArrowUp":
-      case "ArrowDown":
-        speedNormal();
-        break;
-    }
-  }
-
-  let seekbarInput!: HTMLInputElement;
 
   return (
-    <div class="flex flex-wrap items-center justify-evenly gap-4 rounded-b border border-t-0 py-1 px-2 text-slate-800">
-      <Show
-        when={replayStore.running}
-        fallback={
-          <div
-            class="material-icons cursor-pointer text-[32px] leading-none"
-            onClick={() => togglePause()}
-            aria-label="Resume playback"
-          >
-            play_arrow
-          </div>
-        }
-      >
-        <div
-          class="material-icons cursor-pointer text-[32px]"
-          onClick={() => togglePause()}
-          aria-label="pause playback"
-        >
-          pause
-        </div>
-      </Show>
-      <div class="flex items-center gap-1">
-        <div
-          class="material-icons cursor-pointer text-[32px]"
-          onClick={() => adjust(-120)}
-          aria-label="Rewind 2 seconds"
-        >
-          history
-        </div>
-        <MinusIcon
-          class="h-6 w-6"
-          role="button"
-          title="previous frame"
-          onClick={() => {
+    <div class="replay-controls">
+      <div class="replay-timeline">
+        <span>{displayTime(replayStore.frame)}</span>
+        <input
+          type="range"
+          aria-label="Replay timeline"
+          min={0}
+          max={lastFrame()}
+          value={replayStore.frame}
+          onInput={(event) => {
             pause();
-            adjust(-1);
+            jump(event.currentTarget.valueAsNumber);
           }}
-        >
-          -
-        </MinusIcon>
-        <label for="seekbar" class="font-mono text-sm">
-          {replayStore.isDebug ? replayStore.frame - 123 : replayStore.frame}
-        </label>
-        <PlusIcon
-          class="h-6 w-6"
-          role="button"
-          title="next frame"
-          onClick={() => {
-            pause();
-            adjust(1);
-          }}
-        >
-          +
-        </PlusIcon>
-        <div
-          class="material-icons cursor-pointer text-[32px]"
-          onClick={() => adjust(120)}
-          aria-label="Skip ahead 2 seconds"
-        >
-          update
-        </div>
+        />
+        <span>{displayTime(lastFrame())}</span>
       </div>
-      <input
-        id="seekbar"
-        class="flex-grow accent-slippi-500"
-        type="range"
-        ref={seekbarInput}
-        value={replayStore.frame}
-        max={replayStore.replayData!.frames.length - 1}
-        onInput={() => jump(seekbarInput.valueAsNumber)}
-      />
-      <div
-        class="material-icons cursor-pointer text-[32px]"
-        onClick={() => toggleFullscreen()}
-        aria-label="Toggle fullscreen mode"
-      >
-        {replayStore.isFullscreen ? "fullscreen_exit" : "fullscreen"}
+      <div class="replay-transport">
+        <button type="button" onClick={() => step(-120)} aria-label="Back two seconds">−2s</button>
+        <button type="button" onClick={() => step(-1)} aria-label="Previous frame">−1f</button>
+        <button type="button" class="replay-toggle" onClick={togglePause}>
+          {replayStore.running ? "Pause" : "Play"}
+        </button>
+        <button type="button" onClick={() => step(1)} aria-label="Next frame">+1f</button>
+        <button type="button" onClick={() => step(120)} aria-label="Forward two seconds">+2s</button>
       </div>
     </div>
   );

@@ -9,6 +9,7 @@ function fill(data: RenderData, options: RenderOptions): string {
   const state = data.playerState.hurtboxCollisionState;
   if (state === "invulnerable" && options.showInvincibility) return options.invincibilityColor;
   if (state === "intangible" && options.showIntangibility) return options.intangibilityColor;
+  if (options.showHitstun && data.playerState.isInHitstun) return "#ffb000";
   return data.innerColor;
 }
 

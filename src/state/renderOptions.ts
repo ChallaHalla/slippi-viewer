@@ -2,6 +2,9 @@ import { createContext } from "solid-js";
 import { createStore } from "solid-js/store";
 
 export interface RenderOptions {
+  showHitboxes: boolean;
+  showGrabBoxes: boolean;
+  showHitstun: boolean;
   showInvincibility: boolean;
   showIntangibility: boolean;
   invincibilityColor: string;
@@ -9,6 +12,9 @@ export interface RenderOptions {
 }
 
 const defaults: RenderOptions = {
+  showHitboxes: false,
+  showGrabBoxes: false,
+  showHitstun: false,
   showInvincibility: false,
   showIntangibility: false,
   invincibilityColor: "#00cbe6",

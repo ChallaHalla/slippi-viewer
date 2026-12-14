@@ -1,9 +1,11 @@
 import { customElement } from "solid-element";
 import { MiniApp, setReplayPointerWrapper } from "~/components/MiniApp";
 import { createRenderOptions, RenderOptions, RenderOptionsContext } from "~/state/renderOptions";
+import { pause } from "~/state/replayStore";
 
 interface HTMLSlippiViewer extends HTMLElement {
-  setReplay(replayFile: File): void;
+  setReplay(replayFile: File): Promise<void>;
+  pause(): void;
   setRenderOptions(options: Partial<RenderOptions>): void;
   spectate(wsUrl: string): void;
   clear(): void;
@@ -11,14 +13,8 @@ interface HTMLSlippiViewer extends HTMLElement {
 
 customElement("slippi-viewer", { zipsBaseUrl: "/" },
   (props, { element }) => {
-    // The @font-face rule used in the Material Icons CSS must be declared
-    // in the main document.
-    // https://stackoverflow.com/a/60526280
-    element.innerHTML = '<link href="https://fonts.googleapis.com/icon?family=Material+Icons|Material+Icons+Outlined" rel="stylesheet" />';
-
-    element.setReplay = (file: File) => {
-      setReplayPointerWrapper({ mode: "replay", file });
-    };
+    element.setReplay = (file: File) => setReplayPointerWrapper({ mode: "replay", file });
+    element.pause = pause;
     const { options, setRenderOptions } = createRenderOptions();
     element.setRenderOptions = setRenderOptions;
     element.spectate = (url: string) => {

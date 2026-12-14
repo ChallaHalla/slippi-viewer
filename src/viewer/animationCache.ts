@@ -20,6 +20,10 @@ export const fetchAnimations = async (
   zipUrl += characterZipUrlByExternalId[externalCharacterId];
 
   const animations = await load(zipUrl);
+  if (animationsCache.size >= 6) {
+    const oldest = animationsCache.keys().next().value;
+    if (oldest !== undefined) animationsCache.delete(oldest);
+  }
   animationsCache.set(externalCharacterId, animations);
   return animations;
 };
@@ -54,11 +58,20 @@ const characterZipUrlByExternalId = [
 ];
 
 async function load(url: string): Promise<CharacterAnimations> {
-  const response = await fetch(url);
-  const animationsZip = await response.blob();
-  const fileBuffers = unzipSync(
-    new Uint8Array(await animationsZip.arrayBuffer())
-  );
+  const bridge = (window as typeof window & {
+    webkit?: { messageHandlers: { readAnimation?: { postMessage(path: string): Promise<string> } } };
+  }).webkit?.messageHandlers.readAnimation;
+  let bytes: Uint8Array;
+  if (bridge) {
+    const name = url.slice(url.lastIndexOf("/") + 1);
+    const base64 = await bridge.postMessage(name);
+    bytes = Uint8Array.from(atob(base64), (character) => character.charCodeAt(0));
+  } else {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error("Character animation could not be loaded.");
+    bytes = new Uint8Array(await response.arrayBuffer());
+  }
+  const fileBuffers = unzipSync(bytes);
   return Object.fromEntries(
     Object.entries(fileBuffers).map(([name, buffer]) => [
       name.replace(".json", ""),

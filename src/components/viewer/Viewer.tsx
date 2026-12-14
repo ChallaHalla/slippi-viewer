@@ -1,4 +1,4 @@
-import { createMemo, For, Show } from "solid-js";
+import { createMemo, For, Show, useContext } from "solid-js";
 import { Camera } from "~/components/viewer/Camera";
 import { HUD } from "~/components/viewer/HUD";
 import { Players } from "~/components/viewer/Player";
@@ -10,7 +10,11 @@ import { LiveIcon, ReconnectingText } from "~/components/common/icons";
 import { nonReactiveState, spectateStore } from "~/state/spectateStore";
 import { access, replayPointer } from "~/state/accessor";
 
+import { RenderOptionsContext } from "~/state/renderOptions";
+import { hasHitboxes, Hitboxes } from "./Hitboxes";
+
 export function Viewer() {
+  const options = useContext(RenderOptionsContext);
   const items = createMemo(
     () => access("currentFrame")?.items ?? []
   );
@@ -52,6 +56,9 @@ export function Viewer() {
                   <Stage />
                   <Players />
                   <For each={items()}>{(item) => <Item item={item} />}</For>
+                  <Show when={hasHitboxes && (options.showHitboxes || options.showGrabBoxes)}>
+                    <Hitboxes attack={options.showHitboxes} grab={options.showGrabBoxes} />
+                  </Show>
                 </Camera>
                 <HUD />
               </g>

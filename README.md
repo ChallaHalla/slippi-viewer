@@ -1,4 +1,16 @@
-# slippi-viewer
+# Slippi Viewer for Slippi Pocket
+
+The `pocket` branch packages the viewer for offline iPhone replay playback.
+Run `npm ci` with Node.js 22+ and curl. npm runs `prepare` after installing
+the build dependencies. It downloads and checks the two pinned libmelee
+CSVs, generates the hitbox data, and builds the viewer with animation archives
+and a license notice in `dist/`. Use `npm run prepare` to rebuild.
+
+The [libmelee data](https://github.com/altf4/libmelee/tree/1da979657122facd0750ea99cf6858255e198326/melee)
+comes from framedata.csv and actiondata.csv under LGPL v3. The app can
+enable `showHitboxes`, `showGrabBoxes` and `showHitstun` through
+`setRenderOptions()`. The package is consumed directly from Git tags.
+
 
 A Web Component for viewing Slippi replays and streams in the browser. Extracted from [Slippi Lab](https://github.com/frankborden/slippilab).
 

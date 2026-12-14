@@ -17,13 +17,13 @@ type ViewerStateAttribute = "settings" | "ending" | "frames" | "replayFormatVers
 
 type API = {
   replayPointer(): ReplayPointer | null,
-  setReplayPointerWrapper(p: ReplayPointer | null): void;
+  setReplayPointerWrapper(p: ReplayPointer | null): Promise<void>;
 };
 
 export const { replayPointer, setReplayPointerWrapper } = createRoot<API>(() => {
   const [replayPointer, setReplayPointer] = createSignal<ReplayPointer | null>(null);
 
-  const setReplayPointerWrapper = (p: ReplayPointer | null) => {
+  const setReplayPointerWrapper = async (p: ReplayPointer | null) => {
     if (p === null) {
       setWsUrl(null);
     }
@@ -31,7 +31,7 @@ export const { replayPointer, setReplayPointerWrapper } = createRoot<API>(() => 
     if (p?.mode === "spectate") {
       setWsUrl(p.url);
     } else if (p?.mode === "replay") {
-      setReplay(p.file);
+      await setReplay(p.file);
     }
     setReplayPointer(p);
   }

@@ -1,5 +1,5 @@
 {
-  "name": "@gcpreston/slippi-viewer",
+  "name": "@challahalla/slippi-viewer",
   "description": "View Slippi replays and streams in the browser",
   "keywords": [
     "slippi",
@@ -8,7 +8,7 @@
     "melee",
     "ssbm"
   ],
-  "version": "0.1.16",
+  "version": "0.2.0",
   "author": "Graham Preston",
   "license": "MIT",
   "main": "dist/index.js",
@@ -19,7 +19,8 @@
     "build": "node build.mjs",
     "clean": "rm -r dist/",
     "types": "tsc",
-    "format": "prettier -w src/"
+    "format": "prettier -w src/",
+    "prepare": "node scripts/prepare-hitboxes.mjs && node build.mjs --deploy --hitboxes"
   },
   "dependencies": {
     "@shelacek/ubjson": "^1.1.1",
@@ -37,5 +38,6 @@
     "prettier-plugin-tailwindcss": "^0.2.0",
     "tailwindcss": "^3.2.4",
     "typescript": "^4.9.3"
-  }
+  },
+  "private": true
 }

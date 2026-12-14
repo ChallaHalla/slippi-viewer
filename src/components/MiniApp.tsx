@@ -1,10 +1,8 @@
 import { Show } from "solid-js";
 import { Viewer } from "~/components/viewer/Viewer";
-import { fetchAnimations } from "~/viewer/animationCache";
 import "~/state/spectateStore";
 import { setZipsBaseUrl } from "~/state/spectateStore";
 import style from "~/css/index.css";
-import muiStyle from "~/css/mui.css";
 import { replayPointer } from "~/state/accessor";
 
 export { setReplayPointerWrapper } from "~/state/accessor";
@@ -37,17 +35,10 @@ export function MiniApp({ zipsBaseUrl }: MiniAppProps) {
     setZipsBaseUrl(zipsBaseUrl);
   }
 
-  // Get started fetching the most popular characters
-  void fetchAnimations(20); // Falco
-  void fetchAnimations(2); // Fox
-  void fetchAnimations(0); // Falcon
-  void fetchAnimations(9); // Marth
-
   return (
     <>
       <style>
         {style}
-        {muiStyle}
       </style>
 
       <div class="flex max-h-full flex-grow flex-col gap-2 px-0">
